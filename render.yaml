@@ -1,0 +1,17 @@
+# HU05 · Blueprint de Render (opcional): New + > Blueprint y selecciona este repositorio.
+# Las variables marcadas con sync: false se escriben a mano en el panel de Render.
+services:
+  - type: web
+    name: catalogo-pern
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
