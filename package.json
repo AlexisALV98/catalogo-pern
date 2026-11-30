@@ -7,9 +7,10 @@
   "scripts": {
     "dev": "nodemon backend/server.js",
     "start": "node backend/server.js",
+    "build": "npm install && npm install --prefix frontend --include=dev && npm run build --prefix frontend",
     "db:init": "node backend/scripts/initDb.js",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "db:users": "node backend/scripts/createUsers.js"
+    "db:users": "node backend/scripts/createUsers.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
   },
   "jest": {
     "testEnvironment": "node",
@@ -37,5 +38,8 @@
     "jest": "^30.5.2",
     "nodemon": "^3.1.14",
     "supertest": "^7.3.2"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
