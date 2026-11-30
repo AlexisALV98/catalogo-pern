@@ -9,7 +9,7 @@ export default function Navbar() {
           <ShoppingBagIcon className="size-7 text-primary" />
           Catálogo PERN
         </Link>
-        <span className="badge badge-outline">HU01 · Consultar</span>
+        <span className="badge badge-outline">Entrega 2 · CRUD</span>
       </div>
     </header>
   );
