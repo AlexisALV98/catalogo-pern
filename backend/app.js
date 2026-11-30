@@ -21,5 +21,15 @@ export const createApp = (sql) => {
   // Rutas que no existen
   app.use((req, res) => res.status(404).json({ success: false, message: "Ruta no encontrada" }));
 
+  // JSON mal formado u otros errores no controlados
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    if (err.type === "entity.parse.failed") {
+      return res.status(400).json({ success: false, message: "El cuerpo de la petición no es un JSON válido" });
+    }
+    console.error("Error no controlado:", err.message);
+    res.status(500).json({ success: false, message: "Error interno del servidor" });
+  });
+
   return app;
 };

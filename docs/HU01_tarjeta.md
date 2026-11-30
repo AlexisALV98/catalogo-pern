@@ -29,7 +29,7 @@ Copia esto en la tarjeta **HU01 · Consultar catálogo**. Llena lo que está ent
 - [ ] Crear base en Neon y script SQL del esquema (`backend/db/schema.sql`)
 - [ ] Cargar dos productos de ejemplo (`backend/db/seed.sql` / `npm run db:init`)
 - [ ] Implementar `GET /api/products` (ruta + controlador)
-- [ ] Probar el endpoint en Postman (colección `postman/HU01_Catalogo.postman_collection.json`)
+- [ ] Probar el endpoint en Postman (colección `postman/Catalogo_PERN_CRUD.postman_collection.json`, carpeta HU01)
 - [ ] Pruebas automatizadas con Jest + Supertest (`npm test`)
 - [ ] Crear frontend con Vite + React + Tailwind + DaisyUI
 - [ ] Store de Zustand + Axios para consultar la API
