@@ -1,0 +1,86 @@
+# Catálogo de productos PERN
+
+Práctica guiada · Unidad 4 · Ingeniería de Software · TECNM Celaya
+
+Aplicación para consultar, crear, editar y eliminar productos (nombre, precio e imagen por URL) con **PostgreSQL (Neon) + Express + React + Node**.
+
+| Jornada | Historia | Estado |
+|---------|----------|--------|
+| 1 | HU01 · Consultar catálogo | ✅ `u4-j1` |
+| 2 | HU02 · Dar de alta | Pendiente |
+| 3 | HU03 · Editar | Pendiente |
+| 4 | HU04 · Eliminar | Pendiente |
+| 5 | HU05 · Catálogo publicado | Pendiente |
+
+## Estructura
+
+```
+catalogo-pern/
+├── backend/
+│   ├── app.js                 # createApp(sql): middlewares + rutas
+│   ├── server.js              # arranca la API con la conexión real
+│   ├── config/db.js           # cliente de Neon
+│   ├── routes/                # verbos y URLs
+│   ├── controllers/           # lógica de cada operación
+│   ├── db/schema.sql          # esquema de la tabla products
+│   ├── db/seed.sql            # 2 productos ficticios
+│   ├── scripts/initDb.js      # crea la tabla y carga datos
+│   └── tests/                 # Jest + Supertest
+├── frontend/                  # React + Vite + Tailwind + DaisyUI + Zustand + Axios
+├── postman/                   # colección para pruebas manuales
+└── docs/                      # explicación del flujo y tarjeta del tablero
+```
+
+## Requisitos
+
+- Node.js 20 o superior
+- Una cuenta gratuita en [Neon](https://neon.tech)
+
+## Preparación de PostgreSQL (Neon)
+
+1. En Neon crea un proyecto y copia la **connection string** (Dashboard → Connect).
+2. En la raíz copia `.env.example` como `.env` y pega la cadena en `DATABASE_URL`.
+3. Crea la tabla y carga los 2 productos de ejemplo:
+   ```bash
+   npm run db:init
+   ```
+   *(Alternativa: pega `backend/db/schema.sql` y luego `backend/db/seed.sql` en el SQL Editor de Neon.)*
+4. Para probar el estado vacío: `npm run db:init -- --empty`
+
+## Variables requeridas
+
+| Archivo | Variable | Ejemplo |
+|---------|----------|---------|
+| `.env` | `PORT` | `3000` |
+| `.env` | `DATABASE_URL` | `postgresql://...neon.tech/neondb?sslmode=require` |
+| `.env` | `CLIENT_URL` | `http://localhost:5173` |
+| `frontend/.env` (opcional) | `VITE_API_URL` | `http://localhost:3000` |
+
+## Arranque
+
+```bash
+# Terminal 1 · API (raíz del proyecto)
+npm install
+npm run dev            # http://localhost:3000/api/products
+
+# Terminal 2 · Frontend
+cd frontend
+npm install
+npm run dev            # http://localhost:5173
+```
+
+## Pruebas
+
+```bash
+npm test               # Jest + Supertest (no necesita conexión a Neon)
+```
+
+Pruebas manuales: importa `postman/HU01_Catalogo.postman_collection.json` en Postman y usa **Run collection**.
+
+## API
+
+| Método | Ruta | Historia | Respuesta |
+|--------|------|----------|-----------|
+| GET | `/api/products` | HU01 | `200 { success, data: [...] }` |
+
+Detalle del flujo: [`docs/HU01_flujo.md`](docs/HU01_flujo.md)
