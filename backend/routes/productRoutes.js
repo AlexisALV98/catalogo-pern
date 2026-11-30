@@ -12,6 +12,7 @@ export const createProductRoutes = (sql) => {
   router.post("/", validateBody(productInputSchema), controller.createProduct); //     HU02
   router.get("/:id", validateId, controller.getProduct); //                            HU03
   router.put("/:id", validateId, validateBody(productInputSchema), controller.updateProduct); // HU03
+  router.delete("/:id", validateId, controller.deleteProduct); //                      HU04
 
   return router;
 };

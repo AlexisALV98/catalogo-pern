@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Catálogo PERN · CRUD (HU01–HU03)",
-    "description": "Pruebas manuales de la API. Para la Entrega 2 selecciona las carpetas HU02 y HU03 y usa Run.",
+    "name": "Catálogo PERN · CRUD (HU01–HU04)",
+    "description": "Pruebas manuales de la API. Para la Entrega 2 selecciona las carpetas HU02, HU03 y HU04 y usa Run (en ese orden): crean un producto, lo editan y lo eliminan, así que la tabla queda como estaba.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -321,6 +321,64 @@
               "script": {
                 "exec": [
                   "pm.test('El cambio válido persiste y el inválido no se aplicó', () => { const p = pm.response.json().data; pm.expect(p.name).to.eql('Teclado RGB'); pm.expect(Number(p.price)).to.eql(1799); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HU04 · Eliminar",
+      "item": [
+        {
+          "name": "DELETE /:id → 200",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve el producto eliminado', () => pm.expect(pm.response.json().data.id).to.eql(Number(pm.collectionVariables.get('productId'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE /:id otra vez → 404",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Ya no existe: responde 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET lista ya no lo contiene",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const id = Number(pm.collectionVariables.get('productId'));",
+                  "pm.test('El producto ya no aparece', () => pm.expect(pm.response.json().data.map(p => p.id)).to.not.include(id));"
                 ]
               }
             }

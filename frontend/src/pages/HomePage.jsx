@@ -1,16 +1,30 @@
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { PackageOpenIcon, PlusIcon, RefreshCwIcon } from "lucide-react";
 import { useProductStore } from "../store/useProductStore";
 import ProductCard from "../components/ProductCard";
 import AddProductModal from "../components/AddProductModal";
+import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 
 export default function HomePage() {
-  const { products, loading, error, fetchProducts } = useProductStore();
+  const { products, loading, error, fetchProducts, deleteProduct } = useProductStore();
   const [showAdd, setShowAdd] = useState(false);
+  const [toDelete, setToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     fetchProducts();
   }, [fetchProducts]);
+
+  // HU04 · solo se llama a la API después de confirmar
+  const confirmDelete = async () => {
+    setDeleting(true);
+    const result = await deleteProduct(toDelete.id);
+    setDeleting(false);
+    if (result.ok) toast.success(`"${toDelete.name}" se eliminó del catálogo`);
+    else toast.error(result.status === 404 ? "El producto ya no existía" : result.message);
+    setToDelete(null);
+  };
 
   return (
     <main className="max-w-6xl mx-auto px-4 py-8">
@@ -48,12 +62,18 @@ export default function HomePage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard key={product.id} product={product} onDelete={setToDelete} />
           ))}
         </div>
       )}
 
       <AddProductModal open={showAdd} onClose={() => setShowAdd(false)} />
+      <ConfirmDeleteModal
+        product={toDelete}
+        deleting={deleting}
+        onCancel={() => setToDelete(null)}
+        onConfirm={confirmDelete}
+      />
     </main>
   );
 }

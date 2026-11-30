@@ -72,4 +72,19 @@ export const createProductController = (sql) => ({
       serverError(res, "updateProduct", error);
     }
   },
+
+  // HU04 · DELETE /api/products/:id
+  deleteProduct: async (req, res) => {
+    try {
+      const [product] = await sql`
+        DELETE FROM products
+        WHERE id = ${req.productId}
+        RETURNING id, name, price, image, created_at
+      `;
+      if (!product) return notFound(res);
+      res.status(200).json({ success: true, data: product });
+    } catch (error) {
+      serverError(res, "deleteProduct", error);
+    }
+  },
 });
