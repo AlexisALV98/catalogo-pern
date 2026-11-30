@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { PencilIcon } from "lucide-react";
 import { formatPrice, onImageError } from "../lib/format";
 
 export default function ProductCard({ product }) {
@@ -9,6 +11,11 @@ export default function ProductCard({ product }) {
       <div className="card-body">
         <h2 className="card-title">{product.name}</h2>
         <p className="text-2xl font-bold text-primary">{formatPrice(product.price)}</p>
+        <div className="card-actions justify-end mt-2">
+          <Link to={`/product/${product.id}`} className="btn btn-sm btn-outline btn-info" aria-label={`Editar ${product.name}`}>
+            <PencilIcon className="size-4" /> Editar
+          </Link>
+        </div>
       </div>
     </article>
   );

@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Catálogo PERN · CRUD (HU01–HU02)",
-    "description": "Pruebas manuales de la API. Para la Entrega 2 selecciona las carpetas HU02 y usa Run.",
+    "name": "Catálogo PERN · CRUD (HU01–HU03)",
+    "description": "Pruebas manuales de la API. Para la Entrega 2 selecciona las carpetas HU02 y HU03 y usa Run.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -184,6 +184,143 @@
                   "const id = Number(pm.collectionVariables.get('productId'));",
                   "pm.test('El producto nuevo aparece en la lista', () => pm.expect(pm.response.json().data.map(p => p.id)).to.include(id));",
                   "pm.test('Los productos inválidos no se crearon', () => pm.expect(pm.response.json().data.filter(p => p.name === 'Producto X')).to.have.length(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HU03 · Editar",
+      "item": [
+        {
+          "name": "GET /:id → 200",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Es el producto pedido', () => pm.expect(pm.response.json().data.id).to.eql(Number(pm.collectionVariables.get('productId'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /:id válido → 200",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/products/{{productId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Teclado RGB\",\n  \"price\": 1799,\n  \"image\": \"https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve los datos nuevos', () => { const p = pm.response.json().data; pm.expect(p.name).to.eql('Teclado RGB'); pm.expect(Number(p.price)).to.eql(1799); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /:id inexistente → 404",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/products/999999",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"No existe\",\n  \"price\": 10,\n  \"image\": \"https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Responde 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT /:id precio inválido → 400",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/products/{{productId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Teclado RGB\",\n  \"price\": -1,\n  \"image\": \"https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /:id conserva el último dato confirmado",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products/{{productId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('El cambio válido persiste y el inválido no se aplicó', () => { const p = pm.response.json().data; pm.expect(p.name).to.eql('Teclado RGB'); pm.expect(Number(p.price)).to.eql(1799); });"
                 ]
               }
             }

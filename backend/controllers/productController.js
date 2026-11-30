@@ -8,6 +8,8 @@ const serverError = (res, where, error) => {
   res.status(500).json({ success: false, message: "Error interno del servidor" });
 };
 
+const notFound = (res) => res.status(404).json({ success: false, message: "Producto no encontrado" });
+
 export const createProductController = (sql) => ({
   // HU01 · GET /api/products
   getProducts: async (req, res) => {
@@ -24,6 +26,21 @@ export const createProductController = (sql) => ({
     }
   },
 
+  // HU03 · GET /api/products/:id  (cargar el producto para editarlo)
+  getProduct: async (req, res) => {
+    try {
+      const [product] = await sql`
+        SELECT id, name, price, image, created_at
+        FROM products
+        WHERE id = ${req.productId}
+      `;
+      if (!product) return notFound(res);
+      res.status(200).json({ success: true, data: product });
+    } catch (error) {
+      serverError(res, "getProduct", error);
+    }
+  },
+
   // HU02 · POST /api/products  (req.body ya viene validado por Zod)
   createProduct: async (req, res) => {
     const { name, price, image } = req.body;
@@ -36,6 +53,23 @@ export const createProductController = (sql) => ({
       res.status(201).json({ success: true, data: product });
     } catch (error) {
       serverError(res, "createProduct", error);
+    }
+  },
+
+  // HU03 · PUT /api/products/:id  (guarda el formulario completo)
+  updateProduct: async (req, res) => {
+    const { name, price, image } = req.body;
+    try {
+      const [product] = await sql`
+        UPDATE products
+        SET name = ${name}, price = ${price}, image = ${image}
+        WHERE id = ${req.productId}
+        RETURNING id, name, price, image, created_at
+      `;
+      if (!product) return notFound(res);
+      res.status(200).json({ success: true, data: product });
+    } catch (error) {
+      serverError(res, "updateProduct", error);
     }
   },
 });
