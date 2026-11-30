@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Catálogo PERN · CRUD (HU01–HU04)",
-    "description": "Pruebas manuales de la API. Para la Entrega 2 selecciona las carpetas HU02, HU03 y HU04 y usa Run (en ese orden): crean un producto, lo editan y lo eliminan, así que la tabla queda como estaba.",
+    "name": "Catálogo PERN · CRUD + Login (HU01–HU04, INV01)",
+    "description": "Pruebas manuales de la API. Para el CRUD con permisos selecciona las carpetas INV01, HU02, HU03 y HU04 (en ese orden) y usa Run: INV01 comprueba 401/403 y deja abierta la sesión de administrador que usan las demás. Cambia baseUrl por la URL de Render para probar la app publicada y las variables de usuario si usaste otras credenciales en .env.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -12,6 +12,22 @@
     {
       "key": "productId",
       "value": ""
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@catalogo.test"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin-Catalogo-2026"
+    },
+    {
+      "key": "visitorEmail",
+      "value": "visitante@catalogo.test"
+    },
+    {
+      "key": "visitorPassword",
+      "value": "Visitante-2026"
     }
   ],
   "item": [
@@ -57,6 +73,245 @@
                 "exec": [
                   "pm.test('Responde 200', () => pm.response.to.have.status(200));",
                   "pm.test('data es una lista vacía', () => pm.expect(pm.response.json().data).to.eql([]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "INV01 · Login y permisos",
+      "description": "Corre esta carpeta ANTES de HU02–HU04: termina con la sesión de administrador abierta.",
+      "item": [
+        {
+          "name": "Cerrar sesión (empezar sin sesión)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/logout"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET catálogo sin sesión → 200 (visitante consulta)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('El visitante puede consultar', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST sin sesión → 401",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/products",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Intento sin permiso\",\n  \"price\": 10,\n  \"image\": \"https://example.com/x.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sin sesión: 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login con contraseña incorrecta → 401",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"contraseña-equivocada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Responde 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Mensaje genérico', () => pm.expect(pm.response.json().message).to.eql('Correo o contraseña incorrectos'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login visitante → 200",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{visitorEmail}}\",\n  \"password\": \"{{visitorPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Rol visitante', () => pm.expect(pm.response.json().data.role).to.eql('visitante'));",
+                  "pm.test('Entrega cookie de sesión', () => pm.expect(pm.cookies.has('session')).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST como visitante → 403",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/products",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Intento sin permiso\",\n  \"price\": 10,\n  \"image\": \"https://example.com/x.jpg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Autenticado sin permiso: 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE como visitante → 403",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/products/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Autenticado sin permiso: 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login administrador → 200",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Rol admin', () => pm.expect(pm.response.json().data.role).to.eql('admin'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /api/auth/me → admin",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('La sesión es de administrador', () => pm.expect(pm.response.json().data.role).to.eql('admin'));"
                 ]
               }
             }

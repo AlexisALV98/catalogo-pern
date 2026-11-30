@@ -1,11 +1,9 @@
 import axios from "axios";
 
-// En desarrollo la API corre en otro origen (puerto 3000); en producción (HU05)
-// se puede servir desde el mismo origen o configurar VITE_API_URL.
-const BASE_URL =
-  import.meta.env.VITE_API_URL ?? (import.meta.env.MODE === "development" ? "http://localhost:3000" : "");
-
+// Misma URL para React y la API (proxy de Vite en desarrollo, Express en producción).
+// withCredentials: envía la cookie de sesión en cada petición.
 export const api = axios.create({
-  baseURL: `${BASE_URL}/api`,
-  timeout: 10000,
+  baseURL: `${import.meta.env.VITE_API_URL ?? ""}/api`,
+  timeout: 15000,
+  withCredentials: true,
 });

@@ -1,6 +1,6 @@
 // Base de datos falsa en memoria que imita el tagged template de Neon (sql`...`).
 // Reconoce las consultas del controlador por su primera palabra y opera sobre un arreglo.
-export const createFakeDb = (initial = []) => {
+export const createFakeDb = (initial = [], users = []) => {
   let rows = initial.map((r) => ({ ...r }));
   let nextId = rows.reduce((max, r) => Math.max(max, r.id), 0) + 1;
   const calls = [];
@@ -9,6 +9,9 @@ export const createFakeDb = (initial = []) => {
     const text = strings.join("$").replace(/\s+/g, " ").trim().toUpperCase();
     calls.push({ text, values });
 
+    if (text.startsWith("SELECT") && text.includes("FROM USERS")) {
+      return users.filter((u) => u.email === values[0]);
+    }
     if (text.startsWith("SELECT") && text.includes("WHERE ID")) {
       return rows.filter((r) => r.id === values[0]);
     }

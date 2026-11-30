@@ -2,6 +2,7 @@ import { jest } from "@jest/globals";
 import request from "supertest";
 import { createApp } from "../app.js";
 import { createFakeDb, sampleProducts } from "./helpers/fakeDb.js";
+import { adminCookie } from "./helpers/auth.js";
 
 process.env.NODE_ENV = "test";
 
@@ -12,7 +13,7 @@ describe("HU02 · POST /api/products", () => {
     const db = createFakeDb(sampleProducts());
     const app = createApp(db.sql);
 
-    const res = await request(app).post("/api/products").send(valid);
+    const res = await request(app).post("/api/products").set("Cookie", adminCookie()).send(valid);
     expect(res.status).toBe(201);
     expect(res.body.success).toBe(true);
     expect(res.body.data).toEqual(expect.objectContaining({ id: 3, name: "Teclado mecánico" }));
@@ -24,7 +25,7 @@ describe("HU02 · POST /api/products", () => {
 
   test("valida el nombre después de quitar espacios y lo guarda limpio", async () => {
     const db = createFakeDb();
-    const res = await request(createApp(db.sql)).post("/api/products").send({ ...valid, name: "   Mouse   " });
+    const res = await request(createApp(db.sql)).post("/api/products").set("Cookie", adminCookie()).send({ ...valid, name: "   Mouse   " });
     expect(res.status).toBe(201);
     expect(db.rows[0].name).toBe("Mouse");
   });
@@ -36,7 +37,7 @@ describe("HU02 · POST /api/products", () => {
     ["ausente", undefined],
   ])("un precio inválido (%s) responde 400 y no crea un registro", async (_caso, price) => {
     const db = createFakeDb(sampleProducts());
-    const res = await request(createApp(db.sql)).post("/api/products").send({ ...valid, price });
+    const res = await request(createApp(db.sql)).post("/api/products").set("Cookie", adminCookie()).send({ ...valid, price });
 
     expect(res.status).toBe(400);
     expect(res.body.success).toBe(false);
@@ -47,7 +48,7 @@ describe("HU02 · POST /api/products", () => {
 
   test("un nombre que solo tiene espacios responde 400", async () => {
     const db = createFakeDb();
-    const res = await request(createApp(db.sql)).post("/api/products").send({ ...valid, name: "    " });
+    const res = await request(createApp(db.sql)).post("/api/products").set("Cookie", adminCookie()).send({ ...valid, name: "    " });
     expect(res.status).toBe(400);
     expect(res.body.errors[0].field).toBe("name");
     expect(db.rows).toHaveLength(0);
@@ -55,7 +56,7 @@ describe("HU02 · POST /api/products", () => {
 
   test("una URL de imagen inválida responde 400", async () => {
     const db = createFakeDb();
-    const res = await request(createApp(db.sql)).post("/api/products").send({ ...valid, image: "no-es-url" });
+    const res = await request(createApp(db.sql)).post("/api/products").set("Cookie", adminCookie()).send({ ...valid, image: "no-es-url" });
     expect(res.status).toBe(400);
     expect(res.body.errors[0].field).toBe("image");
   });
@@ -63,7 +64,7 @@ describe("HU02 · POST /api/products", () => {
   test("un JSON mal formado responde 400", async () => {
     const spy = jest.spyOn(console, "error").mockImplementation(() => {});
     const res = await request(createApp(createFakeDb().sql))
-      .post("/api/products")
+      .post("/api/products").set("Cookie", adminCookie())
       .set("Content-Type", "application/json")
       .send('{"name": "x", ');
     spy.mockRestore();
@@ -73,7 +74,7 @@ describe("HU02 · POST /api/products", () => {
   test("la consulta es parametrizada: los valores no van dentro del texto SQL", async () => {
     const db = createFakeDb();
     const name = "Robert'); DROP TABLE products;--";
-    await request(createApp(db.sql)).post("/api/products").send({ ...valid, name });
+    await request(createApp(db.sql)).post("/api/products").set("Cookie", adminCookie()).send({ ...valid, name });
     expect(db.calls[0].text).not.toContain("DROP TABLE");
     expect(db.calls[0].values).toContain(name);
   });

@@ -10,3 +10,13 @@ CREATE TABLE IF NOT EXISTS products (
   image       VARCHAR(500)  NOT NULL,
   created_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- INV01 · Usuarios para el inicio de sesión
+-- Nunca se guarda la contraseña: solo su hash con bcrypt.
+CREATE TABLE IF NOT EXISTS users (
+  id             SERIAL PRIMARY KEY,
+  email          VARCHAR(255) NOT NULL UNIQUE,
+  password_hash  VARCHAR(255) NOT NULL,
+  role           VARCHAR(20)  NOT NULL CHECK (role IN ('admin', 'visitante')),
+  created_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

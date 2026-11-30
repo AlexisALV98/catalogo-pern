@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { ArrowLeftIcon, Trash2Icon } from "lucide-react";
 import { useProductStore } from "../store/useProductStore";
+import { useIsAdmin } from "../store/useAuthStore";
 import ProductForm from "../components/ProductForm";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import { formatPrice, onImageError } from "../lib/format";
@@ -11,7 +12,9 @@ import { formatPrice, onImageError } from "../lib/format";
 export default function ProductPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { currentProduct, productLoading, productError, fetchProduct, updateProduct, deleteProduct } = useProductStore();
+  const isAdmin = useIsAdmin();
+  const { currentProduct, productLoading, productError, fetchProduct, updateProduct, deleteProduct } =
+    useProductStore();
   const [fieldErrors, setFieldErrors] = useState({});
   const [saveError, setSaveError] = useState(null);
   const [confirming, setConfirming] = useState(false);
@@ -69,7 +72,11 @@ export default function ProductPage() {
       <main className="max-w-4xl mx-auto px-4 py-8">
         {back}
         <div role="alert" className="alert alert-error">
-          <span>{productError?.status === 404 ? "Producto no encontrado" : productError?.message ?? "Producto no encontrado"}</span>
+          <span>
+            {productError?.status === 404
+              ? "Producto no encontrado"
+              : (productError?.message ?? "Producto no encontrado")}
+          </span>
         </div>
       </main>
     );
@@ -78,11 +85,16 @@ export default function ProductPage() {
   return (
     <main className="max-w-4xl mx-auto px-4 py-8">
       {back}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className={`grid grid-cols-1 gap-8 ${isAdmin ? "md:grid-cols-2" : "max-w-md mx-auto"}`}>
         {/* Último dato confirmado por la API */}
         <section className="card bg-base-100 shadow-md" data-testid="confirmed-product">
           <figure className="h-64 bg-base-200">
-            <img src={currentProduct.image} alt={currentProduct.name} className="w-full h-full object-cover" onError={onImageError} />
+            <img
+              src={currentProduct.image}
+              alt={currentProduct.name}
+              className="w-full h-full object-cover"
+              onError={onImageError}
+            />
           </figure>
           <div className="card-body">
             <span className="badge badge-success badge-outline">Guardado en el catálogo</span>
@@ -91,31 +103,49 @@ export default function ProductPage() {
           </div>
         </section>
 
-        <section className="card bg-base-100 shadow-md">
-          <div className="card-body">
-            <h1 className="card-title text-2xl mb-2">Editar producto</h1>
-            {saveError && (
-              <div role="alert" className="alert alert-error mb-2" data-testid="save-error">
-                <span>{saveError}. Se conservan los últimos datos guardados.</span>
-              </div>
-            )}
-            <ProductForm
-              key={currentProduct.id}
-              initial={{ name: currentProduct.name, price: String(Number(currentProduct.price)), image: currentProduct.image }}
-              submitLabel="Guardar cambios"
-              onSubmit={handleSave}
-              fieldErrors={fieldErrors}
-            />
-            <div className="divider" />
-            <button className="btn btn-outline btn-error" onClick={() => setConfirming(true)}>
-              <Trash2Icon className="size-4" /> Eliminar producto
-            </button>
+        {!isAdmin && (
+          <div role="note" className="alert" data-testid="readonly-note">
+            <span>
+              Estás viendo el producto como visitante.{" "}
+              <Link to="/login" className="link link-primary">
+                Inicia sesión
+              </Link>{" "}
+              como administrador para editarlo o eliminarlo.
+            </span>
           </div>
-        </section>
+        )}
+
+        {isAdmin && (
+          <section className="card bg-base-100 shadow-md">
+            <div className="card-body">
+              <h1 className="card-title text-2xl mb-2">Editar producto</h1>
+              {saveError && (
+                <div role="alert" className="alert alert-error mb-2" data-testid="save-error">
+                  <span>{saveError}. Se conservan los últimos datos guardados.</span>
+                </div>
+              )}
+              <ProductForm
+                key={currentProduct.id}
+                initial={{
+                  name: currentProduct.name,
+                  price: String(Number(currentProduct.price)),
+                  image: currentProduct.image,
+                }}
+                submitLabel="Guardar cambios"
+                onSubmit={handleSave}
+                fieldErrors={fieldErrors}
+              />
+              <div className="divider" />
+              <button className="btn btn-outline btn-error" onClick={() => setConfirming(true)}>
+                <Trash2Icon className="size-4" /> Eliminar producto
+              </button>
+            </div>
+          </section>
+        )}
       </div>
 
       <ConfirmDeleteModal
-        product={confirming ? currentProduct : null}
+        product={confirming && isAdmin ? currentProduct : null}
         deleting={deleting}
         onCancel={() => setConfirming(false)}
         onConfirm={handleDelete}
