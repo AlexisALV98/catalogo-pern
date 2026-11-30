@@ -83,4 +83,17 @@ export const useProductStore = create((set, get) => ({
     }
   },
 
+  // HU04 · Eliminar -> DELETE /api/products/:id
+  deleteProduct: async (id) => {
+    try {
+      await api.delete(`/products/${id}`);
+      set({ products: get().products.filter((p) => p.id !== Number(id)) });
+      return { ok: true };
+    } catch (err) {
+      const parsed = parseError(err);
+      // Si ya no existía (404), también se retira de la vista
+      if (parsed.status === 404) set({ products: get().products.filter((p) => p.id !== Number(id)) });
+      return { ok: false, ...parsed };
+    }
+  },
 }));

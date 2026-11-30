@@ -9,7 +9,7 @@ Aplicación para consultar, crear, editar y eliminar productos (nombre, precio e
 | 1 | HU01 · Consultar catálogo | ✅ `u4-j1` |
 | 2 | HU02 · Dar de alta | ✅ `u4-j2` |
 | 3 | HU03 · Editar | ✅ `u4-j3` |
-| 4 | HU04 · Eliminar | Pendiente |
+| 4 | HU04 · Eliminar | ✅ `u4-j4` |
 | 5 | HU05 · Catálogo publicado | Pendiente |
 
 ## Estructura
@@ -77,7 +77,7 @@ npm run dev            # http://localhost:5173
 npm test               # Jest + Supertest (no necesita conexión a Neon)
 ```
 
-Pruebas manuales: importa `postman/Catalogo_PERN_CRUD.postman_collection.json` en Postman. Para el CRUD selecciona las carpetas **HU02 y HU03** y usa **Run**.
+Pruebas manuales: importa `postman/Catalogo_PERN_CRUD.postman_collection.json` en Postman. Para el CRUD selecciona las carpetas **HU02, HU03 y HU04** y usa **Run**: crean un producto, lo editan y lo eliminan, así que la tabla queda igual que al inicio.
 
 ## API
 
@@ -87,6 +87,7 @@ Pruebas manuales: importa `postman/Catalogo_PERN_CRUD.postman_collection.json` e
 | POST | `/api/products` | HU02 | `201` con el producto · `400` si los datos no son válidos |
 | GET | `/api/products/:id` | HU03 | `200` · `404` si no existe · `400` si el id no es numérico |
 | PUT | `/api/products/:id` | HU03 | `200` con el producto actualizado · `400` · `404` |
+| DELETE | `/api/products/:id` | HU04 | `200` con el producto eliminado · `404` si ya no existe |
 
 Cuerpo de POST y PUT (DTO):
 
@@ -96,4 +97,4 @@ Cuerpo de POST y PUT (DTO):
 
 `name` se valida tras quitar espacios, `price` debe ser numérico y positivo, `image` una URL http/https.
 
-Detalle de cada flujo: [`HU01`](docs/HU01_flujo.md) · [`HU02`](docs/HU02_flujo.md) · [`HU03`](docs/HU03_flujo.md)
+Detalle de cada flujo: [`HU01`](docs/HU01_flujo.md) · [`HU02`](docs/HU02_flujo.md) · [`HU03`](docs/HU03_flujo.md) · [`HU04`](docs/HU04_flujo.md)

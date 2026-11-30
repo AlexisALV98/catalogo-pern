@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
-import { PencilIcon } from "lucide-react";
+import { PencilIcon, Trash2Icon } from "lucide-react";
 import { formatPrice, onImageError } from "../lib/format";
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, onDelete }) {
   return (
     <article className="card bg-base-100 shadow-md hover:shadow-xl transition-shadow" data-testid="product-card">
       <figure className="h-56 bg-base-200">
@@ -15,6 +15,9 @@ export default function ProductCard({ product }) {
           <Link to={`/product/${product.id}`} className="btn btn-sm btn-outline btn-info" aria-label={`Editar ${product.name}`}>
             <PencilIcon className="size-4" /> Editar
           </Link>
+          <button className="btn btn-sm btn-outline btn-error" onClick={() => onDelete(product)} aria-label={`Eliminar ${product.name}`}>
+            <Trash2Icon className="size-4" /> Eliminar
+          </button>
         </div>
       </div>
     </article>

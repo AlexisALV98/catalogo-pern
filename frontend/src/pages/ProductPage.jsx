@@ -1,17 +1,21 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, Trash2Icon } from "lucide-react";
 import { useProductStore } from "../store/useProductStore";
 import ProductForm from "../components/ProductForm";
+import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import { formatPrice, onImageError } from "../lib/format";
 
 // HU03 · Pantalla de producto: carga por ID y guarda el formulario completo con PUT
 export default function ProductPage() {
   const { id } = useParams();
-  const { currentProduct, productLoading, productError, fetchProduct, updateProduct } = useProductStore();
+  const navigate = useNavigate();
+  const { currentProduct, productLoading, productError, fetchProduct, updateProduct, deleteProduct } = useProductStore();
   const [fieldErrors, setFieldErrors] = useState({});
   const [saveError, setSaveError] = useState(null);
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     fetchProduct(id);
@@ -27,6 +31,19 @@ export default function ProductPage() {
       // Se muestra el error y se conserva el último dato confirmado (no se toca el catálogo)
       setFieldErrors(result.fieldErrors);
       setSaveError(result.status === 404 ? "El producto ya no existe" : result.message);
+    }
+  };
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    const result = await deleteProduct(id);
+    setDeleting(false);
+    setConfirming(false);
+    if (result.ok) {
+      toast.success(`"${currentProduct.name}" se eliminó del catálogo`);
+      navigate("/");
+    } else {
+      toast.error(result.message);
     }
   };
 
@@ -89,9 +106,20 @@ export default function ProductPage() {
               onSubmit={handleSave}
               fieldErrors={fieldErrors}
             />
+            <div className="divider" />
+            <button className="btn btn-outline btn-error" onClick={() => setConfirming(true)}>
+              <Trash2Icon className="size-4" /> Eliminar producto
+            </button>
           </div>
         </section>
       </div>
+
+      <ConfirmDeleteModal
+        product={confirming ? currentProduct : null}
+        deleting={deleting}
+        onCancel={() => setConfirming(false)}
+        onConfirm={handleDelete}
+      />
     </main>
   );
 }
