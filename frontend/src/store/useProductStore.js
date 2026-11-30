@@ -9,6 +9,7 @@ const parseError = (err) => {
   const { data, status } = err.response;
   const fieldErrors = {};
   for (const e of data?.errors ?? []) fieldErrors[e.field] ??= e.message;
+  // 401 sin sesión · 403 sin permiso: la API decide, la vista solo informa
   return { message: data?.message ?? "Ocurrió un error inesperado", fieldErrors, status };
 };
 

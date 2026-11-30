@@ -1,6 +1,7 @@
 import request from "supertest";
 import { createApp } from "../app.js";
 import { createFakeDb, sampleProducts } from "./helpers/fakeDb.js";
+import { adminCookie } from "./helpers/auth.js";
 
 process.env.NODE_ENV = "test";
 
@@ -29,7 +30,7 @@ describe("HU03 · PUT /api/products/:id", () => {
     const db = createFakeDb(sampleProducts());
     const app = createApp(db.sql);
 
-    const res = await request(app).put("/api/products/2").send(changes);
+    const res = await request(app).put("/api/products/2").set("Cookie", adminCookie()).send(changes);
     expect(res.status).toBe(200);
     expect(res.body.data).toEqual(expect.objectContaining({ id: 2, name: "Reloj deportivo", price: "1399.00" }));
 
@@ -39,21 +40,21 @@ describe("HU03 · PUT /api/products/:id", () => {
 
   test("un ID inexistente recibe 404 y no cambia nada", async () => {
     const db = createFakeDb(sampleProducts());
-    const res = await request(createApp(db.sql)).put("/api/products/999").send(changes);
+    const res = await request(createApp(db.sql)).put("/api/products/999").set("Cookie", adminCookie()).send(changes);
     expect(res.status).toBe(404);
     expect(db.rows.find((p) => p.id === 2).name).toBe("Reloj minimalista");
   });
 
   test("datos inválidos responden 400 y conservan el último dato confirmado", async () => {
     const db = createFakeDb(sampleProducts());
-    const res = await request(createApp(db.sql)).put("/api/products/2").send({ ...changes, price: -1 });
+    const res = await request(createApp(db.sql)).put("/api/products/2").set("Cookie", adminCookie()).send({ ...changes, price: -1 });
     expect(res.status).toBe(400);
     expect(db.rows.find((p) => p.id === 2)).toEqual(expect.objectContaining({ name: "Reloj minimalista", price: "1249.50" }));
   });
 
   test("PUT exige el formulario completo: si falta un campo responde 400", async () => {
     const db = createFakeDb(sampleProducts());
-    const res = await request(createApp(db.sql)).put("/api/products/2").send({ name: "Solo nombre" });
+    const res = await request(createApp(db.sql)).put("/api/products/2").set("Cookie", adminCookie()).send({ name: "Solo nombre" });
     expect(res.status).toBe(400);
   });
 });
