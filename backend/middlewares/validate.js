@@ -1,3 +1,5 @@
+import { productIdSchema } from "../dtos/productDto.js";
+
 const toErrors = (issues) =>
   issues.map((issue) => ({ field: issue.path.join(".") || "body", message: issue.message }));
 
@@ -15,3 +17,16 @@ export const validateBody = (schema) => (req, res, next) => {
   next();
 };
 
+// Valida el parámetro :id
+export const validateId = (req, res, next) => {
+  const result = productIdSchema.safeParse(req.params.id);
+  if (!result.success) {
+    return res.status(400).json({
+      success: false,
+      message: "Id inválido",
+      errors: toErrors(result.error.issues).map((e) => ({ ...e, field: "id" })),
+    });
+  }
+  req.productId = result.data;
+  next();
+};

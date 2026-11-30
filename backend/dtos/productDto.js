@@ -19,3 +19,8 @@ export const productInputSchema = z.object({
     .pipe(z.string().max(500, "La URL de la imagen no puede pasar de 500 caracteres")),
 });
 
+// El :id de la ruta debe ser un entero positivo
+export const productIdSchema = z.coerce
+  .number({ error: "El id debe ser numérico" })
+  .int("El id debe ser un número entero")
+  .positive("El id debe ser mayor que 0");

@@ -25,6 +25,10 @@ export const useProductStore = create((set, get) => ({
   loading: false,
   error: null,
 
+  currentProduct: null, // último dato confirmado del producto que se edita
+  productLoading: false,
+  productError: null,
+
   // HU01 · Consultar catálogo -> GET /api/products
   fetchProducts: async () => {
     set({ loading: true, error: null });
@@ -45,6 +49,35 @@ export const useProductStore = create((set, get) => ({
       const created = response.data.data;
       set({ products: [created, ...get().products] });
       return { ok: true, product: created };
+    } catch (err) {
+      return { ok: false, ...parseError(err) };
+    }
+  },
+
+  // HU03 · Cargar producto -> GET /api/products/:id
+  fetchProduct: async (id) => {
+    set({ productLoading: true, productError: null, currentProduct: null });
+    try {
+      const response = await api.get(`/products/${id}`);
+      set({ currentProduct: response.data.data });
+    } catch (err) {
+      set({ productError: parseError(err) });
+    } finally {
+      set({ productLoading: false });
+    }
+  },
+
+  // HU03 · Editar -> PUT /api/products/:id
+  // Solo si la API confirma (200) se actualiza el catálogo; si falla se conserva el último dato confirmado.
+  updateProduct: async (id, form) => {
+    try {
+      const response = await api.put(`/products/${id}`, toPayload(form));
+      const updated = response.data.data;
+      set({
+        currentProduct: updated,
+        products: get().products.map((p) => (p.id === updated.id ? updated : p)),
+      });
+      return { ok: true, product: updated };
     } catch (err) {
       return { ok: false, ...parseError(err) };
     }
