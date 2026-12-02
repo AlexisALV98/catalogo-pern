@@ -35,8 +35,8 @@ sequenceDiagram
         E-->>R: 401 "Correo o contraseña incorrectos"
     else Correctas
         E->>E: jwt.sign({ email, role }, JWT_SECRET, { sub: id, expiresIn: 8h })
-        E-->>R: 200 { id, email, role } + Set-Cookie: session=<JWT>; HttpOnly; SameSite=Lax; Secure
-        R-->>U: Navbar muestra correo y rol; aparecen los botones permitidos
+        E-->>R: 200 { id, email, role } + Set-Cookie: session=JWT, HttpOnly, SameSite=Lax, Secure
+        R-->>U: Navbar muestra correo y rol, y aparecen los botones permitidos
     end
     Note over R: Al abrir la app: GET /api/auth/me → recupera la sesión desde la cookie
     U->>R: "Salir" → POST /api/auth/logout → la API borra la cookie

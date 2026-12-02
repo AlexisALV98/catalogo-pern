@@ -12,7 +12,7 @@ Aplicación para consultar, crear, editar y eliminar productos (nombre, precio e
 | 2 | HU02 · Dar de alta | ✅ `u4-j2` |
 | 3 | HU03 · Editar | ✅ `u4-j3` |
 | 4 | HU04 · Eliminar | ✅ `u4-j4` |
-| 5 | HU05 · Catálogo publicado | ✅ `u4-j5` |
+| 5 | HU05 · Catálogo publicado | Desplegado en Render |
 | — | INV01 · Acceso por roles (login) | ✅ |
 
 ## Estructura
@@ -152,7 +152,6 @@ Las operaciones CRUD fueron verificadas utilizando un producto ficticio, comprob
 ### Documentación del despliegue
 
 - [Guía de configuración de Render](docs/HU05_despliegue.md)
-- [Documentación del despliegue y pruebas funcionales en producción](docs/HU05-Despliegue-Render.md)
 
 
 En producción Express sirve React y la API desde la misma URL. Guía completa: [`docs/HU05_despliegue.md`](docs/HU05_despliegue.md)
@@ -191,7 +190,6 @@ Cuerpo de POST y PUT (DTO):
   - [INV01 · Investigación sobre autenticación](docs/INV01_login.md)
 - Despliegue en producción:
   - [HU05 · Guía de despliegue](docs/HU05_despliegue.md)
-  - [HU05 · Documentación y pruebas funcionales en Render](docs/HU05-Despliegue-Render.md)
 - Tarjetas de historias de usuario:
   - [HU01](docs/HU01_tarjeta.md)
   - [HU02](docs/HU02_tarjeta.md)
