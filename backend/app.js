@@ -8,12 +8,12 @@ import cookieParser from "cookie-parser";
 import { createProductRoutes } from "./routes/productRoutes.js";
 import { createAuthRoutes } from "./routes/authRoutes.js";
 
-// Crea la app de Express. Recibe el cliente SQL para poder usar
-// la base real (server.js) o una falsa (pruebas con Jest/Supertest).
+// Crea la app de Express. Recibe la instancia de Drizzle ORM para poder usar
+// Neon (server.js) o una base PostgreSQL en memoria (pruebas con Jest/Supertest).
 const distDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../frontend/dist");
 const isProduction = () => process.env.NODE_ENV === "production";
 
-export const createApp = (sql) => {
+export const createApp = (db) => {
   const app = express();
 
   // HU05 · En Render la app corre detrás de un proxy HTTPS: se confía en él para
@@ -34,8 +34,8 @@ export const createApp = (sql) => {
   );
   if (process.env.NODE_ENV !== "test") app.use(morgan("dev")); // método, ruta y código HTTP
 
-  app.use("/api/auth", createAuthRoutes(sql)); //       INV01 · login, logout, sesión actual
-  app.use("/api/products", createProductRoutes(sql));
+  app.use("/api/auth", createAuthRoutes(db)); //       INV01 · login, logout, sesión actual
+  app.use("/api/products", createProductRoutes(db));
 
   app.get("/api/health", (req, res) => res.status(200).json({ success: true, status: "ok" }));
 

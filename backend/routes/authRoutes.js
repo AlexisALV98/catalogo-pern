@@ -5,9 +5,9 @@ import { loginSchema } from "../dtos/authDto.js";
 import { validateBody } from "../middlewares/validate.js";
 import { requireAuth } from "../auth/middleware.js";
 
-export const createAuthRoutes = (sql) => {
+export const createAuthRoutes = (db) => {
   const router = express.Router();
-  const controller = createAuthController(sql);
+  const controller = createAuthController(db);
 
   // Límite de intentos para frenar ataques de fuerza bruta (OWASP)
   const loginLimiter = rateLimit({

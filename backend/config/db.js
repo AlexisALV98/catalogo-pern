@@ -1,7 +1,9 @@
 import { neon } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/neon-http";
 import dotenv from "dotenv";
+import * as schema from "../db/schema.js";
 
-dotenv.config();
+dotenv.config({ quiet: true });
 
 const { DATABASE_URL } = process.env;
 
@@ -10,7 +12,10 @@ if (!DATABASE_URL) {
   process.exit(1);
 }
 
-// Cliente SQL de Neon: se usa como tagged template -> sql`SELECT ...`
-// Los valores interpolados se envían como parámetros ($1, $2...), no como texto,
-// así que las consultas quedan parametrizadas y protegidas contra inyección SQL.
-export const sql = neon(DATABASE_URL);
+// Cliente de Neon (conexión por HTTPS) envuelto por Drizzle ORM.
+// Drizzle genera consultas parametrizadas ($1, $2...): los valores nunca se pegan al texto SQL.
+export const client = neon(DATABASE_URL);
+export const db = drizzle(client, { schema });
+
+// Se conserva el cliente SQL directo para los scripts que ejecutan archivos .sql
+export const sql = client;

@@ -6,9 +6,9 @@ import { requireAuth, requireRole } from "../auth/middleware.js";
 
 // La ruta define verbo + URL + quién puede usarla + validación; la lógica vive en el controlador.
 // Matriz de permisos (INV01): el visitante solo consulta; el administrador crea, edita y elimina.
-export const createProductRoutes = (sql) => {
+export const createProductRoutes = (db) => {
   const router = express.Router();
-  const controller = createProductController(sql);
+  const controller = createProductController(db);
   const onlyAdmin = [requireAuth, requireRole("admin")];
 
   router.get("/", controller.getProducts); //                                                   HU01 · público

@@ -2,15 +2,18 @@ import { jest } from "@jest/globals";
 import request from "supertest";
 import jwt from "jsonwebtoken";
 import { createApp } from "../app.js";
-import { createFakeDb, sampleProducts } from "./helpers/fakeDb.js";
-import { adminCookie, visitorCookie, sampleUsers, sessionCookie } from "./helpers/auth.js";
+import { createTestDb, sampleProducts, sampleUsers } from "./helpers/testDb.js";
+import { adminCookie, visitorCookie, sessionCookie } from "./helpers/auth.js";
 
 process.env.NODE_ENV = "test";
 
-const appWith = () => {
-  const db = createFakeDb(sampleProducts(), sampleUsers());
-  return { app: createApp(db.sql), db };
-};
+let t;
+beforeAll(async () => (t = await createTestDb()));
+beforeEach(() => t.reset({ products: sampleProducts(), users: sampleUsers() }));
+afterAll(() => t.close());
+
+// Cada llamada crea una app nueva (con su propio contador del límite de intentos)
+const appWith = () => ({ app: createApp(t.db), db: t });
 const product = { name: "Monitor", price: 3499, image: "https://example.com/monitor.jpg" };
 const cookieOf = (res) => (res.headers["set-cookie"] ?? []).find((c) => c.startsWith("session="));
 
@@ -98,8 +101,9 @@ describe("INV01 · matriz de permisos", () => {
     const { app, db } = appWith();
     const res = await call(request(app));
     expect(res.status).toBe(401);
-    expect(db.rows).toHaveLength(2);
-    expect(db.rows[0].name).toBe("Audífonos inalámbricos");
+    const rows = await db.rows();
+    expect(rows).toHaveLength(2);
+    expect(rows[0].name).toBe("Audífonos inalámbricos");
   });
 
   test.each([
@@ -110,7 +114,7 @@ describe("INV01 · matriz de permisos", () => {
     const { app, db } = appWith();
     const res = await call(request(app)).set("Cookie", visitorCookie());
     expect(res.status).toBe(403);
-    expect(db.rows).toHaveLength(2);
+    expect(await db.rows()).toHaveLength(2);
   });
 
   test("el administrador autorizado crea (201), edita (200) y elimina (200)", async () => {
@@ -121,7 +125,7 @@ describe("INV01 · matriz de permisos", () => {
     expect(edited.status).toBe(200);
     const deleted = await request(app).delete(`/api/products/${created.body.data.id}`).set("Cookie", adminCookie());
     expect(deleted.status).toBe(200);
-    expect(db.rows).toHaveLength(2);
+    expect(await db.rows()).toHaveLength(2);
   });
 
   test("sin sesión se responde 401 antes de validar el cuerpo", async () => {
@@ -132,4 +136,3 @@ describe("INV01 · matriz de permisos", () => {
 
 // Evita ruido de console.error en pruebas que provocan errores a propósito
 beforeAll(() => jest.spyOn(console, "error").mockImplementation(() => {}));
-afterAll(() => console.error.mockRestore?.());

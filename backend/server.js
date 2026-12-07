@@ -1,5 +1,5 @@
 import dotenv from "dotenv";
-import { sql } from "./config/db.js";
+import { db } from "./config/db.js";
 import { createApp } from "./app.js";
 import { getJwtSecret } from "./auth/config.js";
 
@@ -15,7 +15,7 @@ try {
   process.exit(1);
 }
 
-const app = createApp(sql);
+const app = createApp(db);
 
 app.listen(PORT, () => {
   console.log(`API escuchando en http://localhost:${PORT}`);

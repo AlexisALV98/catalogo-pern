@@ -2,9 +2,9 @@
 
 Práctica guiada · Unidad 4 · Ingeniería de Software · TECNM Celaya
 
-Aplicación para consultar, crear, editar y eliminar productos (nombre, precio e imagen por URL) con **PostgreSQL (Neon) + Express + React + Node**, con **inicio de sesión y roles**: el visitante consulta y el administrador crea, edita y elimina.
+Aplicación para consultar, crear, editar y eliminar productos (nombre, precio e imagen por URL) con **PostgreSQL (Neon) + Express + React + Node**, con **Drizzle ORM** para el acceso a datos y **inicio de sesión y roles**: el visitante consulta y el administrador crea, edita y elimina.
 
-🌐 **App publicada:** [Catálogo PERN](https://catalogo-pern-n10j.onrender.com/)
+🌐 **App publicada:** `<https://tu-app.onrender.com>`
 
 | Jornada | Historia | Estado |
 |---------|----------|--------|
@@ -12,7 +12,7 @@ Aplicación para consultar, crear, editar y eliminar productos (nombre, precio e
 | 2 | HU02 · Dar de alta | ✅ `u4-j2` |
 | 3 | HU03 · Editar | ✅ `u4-j3` |
 | 4 | HU04 · Eliminar | ✅ `u4-j4` |
-| 5 | HU05 · Catálogo publicado | Desplegado en Render |
+| 5 | HU05 · Catálogo publicado | ✅ `u4-j5` |
 | — | INV01 · Acceso por roles (login) | ✅ |
 
 ## Estructura
@@ -22,13 +22,14 @@ catalogo-pern/
 ├── backend/
 │   ├── app.js                  # createApp(sql): middlewares, rutas y (en producción) React compilado
 │   ├── server.js               # arranca la API con la conexión real
-│   ├── config/db.js            # cliente de Neon
+│   ├── config/db.js            # cliente de Neon envuelto por Drizzle ORM
 │   ├── auth/                   # cookie de sesión (config) y middlewares requireAuth / requireRole
 │   ├── routes/                 # verbos, URLs, permisos y validación
 │   ├── controllers/            # lógica de productos y de sesión
 │   ├── dtos/                   # DTO de producto y de login validados con Zod
 │   ├── middlewares/validate.js # responde 400 si el cuerpo o el :id no son válidos
-│   ├── db/schema.sql           # tablas products y users
+│   ├── db/schema.js            # modelos del ORM (Drizzle): products y users
+│   ├── db/schema.sql           # mismas tablas en SQL (las crea npm run db:init)
 │   ├── db/seed.sql             # 2 productos ficticios
 │   ├── scripts/                # initDb.js (tablas + productos) y createUsers.js (usuarios)
 │   └── tests/                  # Jest + Supertest
@@ -93,66 +94,18 @@ Entra con el usuario de `ADMIN_EMAIL` para ver los botones de agregar, editar y 
 ## Pruebas
 
 ```bash
-npm test               # Jest + Supertest: 41 pruebas (no necesita conexión a Neon)
+npm test               # Jest + Supertest: 41 pruebas contra PostgreSQL en memoria (PGlite), sin Neon
 ```
 
 Pruebas manuales: importa `postman/Catalogo_PERN_CRUD.postman_collection.json` en Postman, selecciona las carpetas **INV01, HU02, HU03 y HU04** y usa **Run**. INV01 comprueba 401/403 y deja abierta la sesión de administrador que usan las demás. Para probar la app publicada, cambia la variable `baseUrl` por la URL de Render.
 
-
 ## Despliegue (Render)
-
-La aplicación se encuentra desplegada correctamente en Render mediante un Web Service que integra el backend de Express y el frontend compilado de React.
 
 | Ajuste | Valor |
 |--------|-------|
-| Servicio | catalogo-pern |
-| Tipo de servicio | Web Service |
-| Lenguaje | Node.js |
-| Rama | `main` |
-| Región | Oregon (US West) |
-| Plan | Free |
 | Build Command | `npm run build` |
 | Start Command | `npm start` |
-| Health Check Path | `/api/health` |
 | Variables | `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET` |
-| Base de datos | PostgreSQL en Neon |
-| Estado del despliegue | ✅ Live |
-
-### Enlaces de producción
-
-- **Aplicación:** https://catalogo-pern-n10j.onrender.com/
-- **Health Check:** https://catalogo-pern-n10j.onrender.com/api/health
-- **API de productos:** https://catalogo-pern-n10j.onrender.com/api/products
-
-En producción, Express sirve React y la API REST desde la misma URL, estableciendo comunicación con PostgreSQL alojado en Neon.
-
-### Validación del despliegue
-
-| Prueba | Resultado |
-|--------|-----------|
-| Compilación del frontend | ✅ Exitosa |
-| Ejecución del backend | ✅ Exitosa |
-| Conexión con Neon | ✅ Exitosa |
-| Health Check (HTTP 200) | ✅ Correcto |
-| Consulta de productos | ✅ Correcta |
-| Creación de productos | ✅ Correcta |
-| Edición de productos | ✅ Correcta |
-| Eliminación de productos | ✅ Correcta |
-| Persistencia de datos | ✅ Verificada |
-| Inicio de sesión como administrador | ✅ Correcto |
-| Inicio de sesión como visitante | ✅ Correcto |
-| POST sin sesión (HTTP 401) | ✅ Correcto |
-| POST como visitante (HTTP 403) | ✅ Correcto |
-| Acceso desde otra computadora | correcto |
-
-Las operaciones CRUD fueron verificadas utilizando un producto ficticio, comprobando la persistencia de los cambios después de recargar la aplicación.
-
-**Nota:** Debido al uso del plan gratuito de Render, la primera solicitud después de un periodo de inactividad puede presentar un tiempo de respuesta mayor.
-
-### Documentación del despliegue
-
-- [Guía de configuración de Render](docs/HU05_despliegue.md)
-
 
 En producción Express sirve React y la API desde la misma URL. Guía completa: [`docs/HU05_despliegue.md`](docs/HU05_despliegue.md)
 
@@ -178,23 +131,9 @@ Cuerpo de POST y PUT (DTO):
 
 `name` se valida tras quitar espacios, `price` debe ser numérico y positivo, `image` una URL http/https.
 
-
 ## Documentación
 
-- Flujo de cada historia:
-  - [HU01 · Consultar catálogo](docs/HU01_flujo.md)
-  - [HU02 · Dar de alta](docs/HU02_flujo.md)
-  - [HU03 · Editar](docs/HU03_flujo.md)
-  - [HU04 · Eliminar](docs/HU04_flujo.md)
-- Login, roles y matriz de permisos:
-  - [INV01 · Investigación sobre autenticación](docs/INV01_login.md)
-- Despliegue en producción:
-  - [HU05 · Guía de despliegue](docs/HU05_despliegue.md)
-- Tarjetas de historias de usuario:
-  - [HU01](docs/HU01_tarjeta.md)
-  - [HU02](docs/HU02_tarjeta.md)
-  - [HU03](docs/HU03_tarjeta.md)
-  - [HU04](docs/HU04_tarjeta.md)
-  - [HU05](docs/HU05_tarjeta.md)
-  - [INV01](docs/INV01_tarjeta.md)
-
+- Flujo de cada historia: [`HU01`](docs/HU01_flujo.md) · [`HU02`](docs/HU02_flujo.md) · [`HU03`](docs/HU03_flujo.md) · [`HU04`](docs/HU04_flujo.md)
+- Acceso a datos con ORM: [`ORM`](docs/ORM_drizzle.md)
+- Login, roles y matriz de permisos: [`INV01`](docs/INV01_login.md)
+- Despliegue: [`HU05`](docs/HU05_despliegue.md)
