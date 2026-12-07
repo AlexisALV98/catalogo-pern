@@ -1,5 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { eq } from "drizzle-orm";
+import { users } from "../db/schema.js";
 import { COOKIE_NAME, SESSION_HOURS, cookieOptions, getJwtSecret } from "../auth/config.js";
 
 // Hash de relleno: si el correo no existe igual se compara una contraseña,
@@ -9,16 +11,16 @@ const DUMMY_HASH = "$2b$10$6WxySxX1ytQcOeElCBL3P.OzEFUcR.oRzUMO9ogYGc1wPfx.lNh26
 // Mensaje genérico (OWASP): no decir si falló el correo o la contraseña
 const INVALID = { success: false, message: "Correo o contraseña incorrectos" };
 
-export const createAuthController = (sql) => ({
+export const createAuthController = (db) => ({
   // POST /api/auth/login
   login: async (req, res) => {
     const { email, password } = req.body;
     try {
-      const [user] = await sql`
-        SELECT id, email, password_hash, role
-        FROM users
-        WHERE email = ${email}
-      `;
+      // Drizzle ORM: SELECT ... FROM users WHERE email = $1
+      const [user] = await db
+        .select({ id: users.id, email: users.email, password_hash: users.passwordHash, role: users.role })
+        .from(users)
+        .where(eq(users.email, email));
       const ok = await bcrypt.compare(password, user?.password_hash ?? DUMMY_HASH);
       if (!user || !ok) return res.status(401).json(INVALID);
 

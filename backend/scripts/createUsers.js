@@ -1,7 +1,8 @@
 // Crea (o actualiza) los usuarios de práctica con su contraseña cifrada con bcrypt.
 // Uso: npm run db:users   (lee ADMIN_EMAIL, ADMIN_PASSWORD, VISITOR_EMAIL y VISITOR_PASSWORD del .env)
 import bcrypt from "bcryptjs";
-import { sql } from "../config/db.js";
+import { db, sql } from "../config/db.js";
+import { users as usersTable } from "../db/schema.js";
 
 const users = [
   { email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD, role: "admin" },
@@ -24,11 +25,11 @@ try {
     }
     if (password.length < 8) throw new Error(`La contraseña de ${role} debe tener al menos 8 caracteres`);
     const hash = await bcrypt.hash(password, 10);
-    await sql`
-      INSERT INTO users (email, password_hash, role)
-      VALUES (${email.trim().toLowerCase()}, ${hash}, ${role})
-      ON CONFLICT (email) DO UPDATE SET password_hash = EXCLUDED.password_hash, role = EXCLUDED.role
-    `;
+    // Drizzle ORM: INSERT ... ON CONFLICT (email) DO UPDATE
+    await db
+      .insert(usersTable)
+      .values({ email: email.trim().toLowerCase(), passwordHash: hash, role })
+      .onConflictDoUpdate({ target: usersTable.email, set: { passwordHash: hash, role } });
     console.log(`Usuario listo: ${email} (${role})`);
   }
 } catch (error) {

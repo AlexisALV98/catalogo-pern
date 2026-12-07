@@ -1,7 +1,17 @@
-// Controlador de productos.
-// Recibe el cliente SQL por inyección para poder probarlo sin una base real.
-// Todas las consultas usan el tagged template de Neon: los valores viajan como
-// parámetros ($1, $2...) y nunca se concatenan al texto SQL.
+import { desc, eq } from "drizzle-orm";
+import { products } from "../db/schema.js";
+
+// Controlador de productos con Drizzle ORM.
+// Recibe la instancia "db" por inyección: en la app es Neon y en las pruebas una base en memoria.
+
+// Columnas que se devuelven al cliente (mismos nombres que antes: created_at)
+const columns = {
+  id: products.id,
+  name: products.name,
+  price: products.price,
+  image: products.image,
+  created_at: products.createdAt,
+};
 
 const serverError = (res, where, error) => {
   console.error(`Error en ${where}:`, error.message);
@@ -10,30 +20,22 @@ const serverError = (res, where, error) => {
 
 const notFound = (res) => res.status(404).json({ success: false, message: "Producto no encontrado" });
 
-export const createProductController = (sql) => ({
+export const createProductController = (db) => ({
   // HU01 · GET /api/products
   getProducts: async (req, res) => {
     try {
-      const products = await sql`
-        SELECT id, name, price, image, created_at
-        FROM products
-        ORDER BY created_at DESC, id DESC
-      `;
+      const rows = await db.select(columns).from(products).orderBy(desc(products.createdAt), desc(products.id));
       // Contrato: la lista siempre viaja en "data". Tabla vacía -> 200 con data: []
-      res.status(200).json({ success: true, data: products });
+      res.status(200).json({ success: true, data: rows });
     } catch (error) {
       serverError(res, "getProducts", error);
     }
   },
 
-  // HU03 · GET /api/products/:id  (cargar el producto para editarlo)
+  // HU03 · GET /api/products/:id
   getProduct: async (req, res) => {
     try {
-      const [product] = await sql`
-        SELECT id, name, price, image, created_at
-        FROM products
-        WHERE id = ${req.productId}
-      `;
+      const [product] = await db.select(columns).from(products).where(eq(products.id, req.productId));
       if (!product) return notFound(res);
       res.status(200).json({ success: true, data: product });
     } catch (error) {
@@ -45,27 +47,25 @@ export const createProductController = (sql) => ({
   createProduct: async (req, res) => {
     const { name, price, image } = req.body;
     try {
-      const [product] = await sql`
-        INSERT INTO products (name, price, image)
-        VALUES (${name}, ${price}, ${image})
-        RETURNING id, name, price, image, created_at
-      `;
+      const [product] = await db
+        .insert(products)
+        .values({ name, price: String(price), image })
+        .returning(columns);
       res.status(201).json({ success: true, data: product });
     } catch (error) {
       serverError(res, "createProduct", error);
     }
   },
 
-  // HU03 · PUT /api/products/:id  (guarda el formulario completo)
+  // HU03 · PUT /api/products/:id  (formulario completo)
   updateProduct: async (req, res) => {
     const { name, price, image } = req.body;
     try {
-      const [product] = await sql`
-        UPDATE products
-        SET name = ${name}, price = ${price}, image = ${image}
-        WHERE id = ${req.productId}
-        RETURNING id, name, price, image, created_at
-      `;
+      const [product] = await db
+        .update(products)
+        .set({ name, price: String(price), image })
+        .where(eq(products.id, req.productId))
+        .returning(columns);
       if (!product) return notFound(res);
       res.status(200).json({ success: true, data: product });
     } catch (error) {
@@ -76,11 +76,7 @@ export const createProductController = (sql) => ({
   // HU04 · DELETE /api/products/:id
   deleteProduct: async (req, res) => {
     try {
-      const [product] = await sql`
-        DELETE FROM products
-        WHERE id = ${req.productId}
-        RETURNING id, name, price, image, created_at
-      `;
+      const [product] = await db.delete(products).where(eq(products.id, req.productId)).returning(columns);
       if (!product) return notFound(res);
       res.status(200).json({ success: true, data: product });
     } catch (error) {

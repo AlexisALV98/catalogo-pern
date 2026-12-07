@@ -1,16 +1,23 @@
 import request from "supertest";
 import { createApp } from "../app.js";
-import { createFakeDb, sampleProducts } from "./helpers/fakeDb.js";
+import { createTestDb, sampleProducts } from "./helpers/testDb.js";
 import { adminCookie } from "./helpers/auth.js";
 
 process.env.NODE_ENV = "test";
 
+let t, app;
+beforeAll(async () => {
+  t = await createTestDb();
+  app = createApp(t.db);
+});
+beforeEach(() => t.reset({ products: sampleProducts() }));
+afterAll(() => t.close());
+
+const del = (id) => request(app).delete(`/api/products/${id}`).set("Cookie", adminCookie());
+
 describe("HU04 · DELETE /api/products/:id", () => {
   test("confirmar la baja responde 200 y el producto deja de aparecer en la lista", async () => {
-    const db = createFakeDb(sampleProducts());
-    const app = createApp(db.sql);
-
-    const res = await request(app).delete("/api/products/1").set("Cookie", adminCookie());
+    const res = await del(1);
     expect(res.status).toBe(200);
     expect(res.body.data.id).toBe(1);
 
@@ -20,17 +27,14 @@ describe("HU04 · DELETE /api/products/:id", () => {
   });
 
   test("si el ID ya no existe la API devuelve 404", async () => {
-    const db = createFakeDb(sampleProducts());
-    const app = createApp(db.sql);
-
-    await request(app).delete("/api/products/1").set("Cookie", adminCookie());
-    const again = await request(app).delete("/api/products/1").set("Cookie", adminCookie()); // segunda vez: ya no existe
+    await del(1);
+    const again = await del(1); // segunda vez: ya no existe
     expect(again.status).toBe(404);
-    expect(db.rows).toHaveLength(1);
+    expect(await t.rows()).toHaveLength(1);
   });
 
   test("un ID no numérico responde 400", async () => {
-    const res = await request(createApp(createFakeDb().sql)).delete("/api/products/abc").set("Cookie", adminCookie());
+    const res = await del("abc");
     expect(res.status).toBe(400);
   });
 });
